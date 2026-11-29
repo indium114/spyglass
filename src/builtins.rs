@@ -25,6 +25,7 @@ end
 
 return {
   name = "apps",
+  shortName = "a",
   search = function(query)
     local results = {}
 
@@ -47,6 +48,40 @@ return {
     return results
   end,
 }
+        "#
+        .to_string(),
+        #[cfg(feature = "desktop-apps")]
+        r#"
+return {
+  name = "desktopApps",
+  shortName = "da",
+  search = function(query)
+    local results = {}
+    local apps = spyglass.desktop_apps()
+
+    for _, app in ipairs(apps) do
+      if app.name and app.name:lower():find(query:lower(), 1, true) then
+        local context_first = app.context[1]
+        table.insert(results, {
+          id = app.name,
+          title = app.name,
+          description="",
+          image = app.icon,
+          icon = "",
+          meta = "",
+          enter = tostring(app.exec),
+          -- alternate = context_first and tostring(context_first.exec) or "",
+          -- alternate = spyglass.open_popup(app.name),
+        })
+      end
+    end
+
+    return results
+  end,
+}
+
+
+
         "#
         .to_string(),
         #[cfg(feature = "calc")]
@@ -73,6 +108,7 @@ end
 
 return {
   name = "calc",
+  shortName = "ca",
   search = function(query)
     local result, err = eval_number(query)
     result = tostring(result)
@@ -125,6 +161,7 @@ end
 
 return {
   name = "clipboard",
+  shortName = "cl",
   search = function(query)
     local results = {}
 
@@ -151,6 +188,7 @@ return {
         r#"
 return {
   name = "power",
+  shortName = "p",
   search = function(query)
     local results = {
       {
@@ -209,6 +247,7 @@ end
 
 return {
   name = "process",
+  shortName = "ps",
   search = function(query)
     local results = {}
 
@@ -250,6 +289,7 @@ end
 
 return {
   name = "web",
+  shortName = "s",
   search = function(query)
     return {{
       id = "web",
@@ -273,6 +313,7 @@ return {
 
         lenses.push(Lens {
             name: table.get("name").unwrap(),
+            short_name: table.get("shortName").unwrap(),
             search: table.get("search").unwrap(),
         })
     }

@@ -7,6 +7,8 @@ use ratatui_image::picker::Picker;
 use ratatui_image::protocol::Protocol;
 use spyglass::load_image_protocol;
 
+use crate::app_entry::resolve_wayland_icon;
+
 pub struct ImageLoader {
     queue: Arc<(Mutex<Vec<String>>, Condvar)>,
     rx: mpsc::Receiver<(String, Option<Protocol>)>,
@@ -35,7 +37,18 @@ impl ImageLoader {
                         stack.pop().unwrap()
                     };
 
-                    let proto = load_image_protocol(&PathBuf::from(&path), &picker);
+                    let pb = PathBuf::from(&path);
+                    let proto = if pb.is_file() {
+                        load_image_protocol(&pb, &picker)
+                    } else {
+                        let pb = resolve_wayland_icon(&path);
+                        if let Some(found_icon) = pb {
+                            load_image_protocol(&found_icon, &picker)
+                        } else {
+                            break;
+                        }
+                    };
+
                     if tx.send((path, proto)).is_err() {
                         // spyglass closed
                         break;
