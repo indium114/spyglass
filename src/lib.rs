@@ -199,15 +199,17 @@ pub fn parse_desktop_file(path: &Path) -> Option<App> {
                         if action.name.is_none() {
                             action.name = Some(val.to_string());
                         }
-                    } else if let Some(val) = line.strip_prefix("Exec=") {
-                        if action.exec.is_none() {
-                            action.exec = Some(val.to_string());
-                        }
-                    } else if let Some(val) = line.strip_prefix("Icon=") {
-                        // if action.icon.is_none() {
-                        //     action.icon = Some(val.to_string());
-                        // }
+                    } else if let Some(val) = line.strip_prefix("Exec=")
+                        && action.exec.is_none()
+                    {
+                        action.exec = Some(val.to_string());
                     }
+                    // in case we want icons in context menu entries in future
+                    //else if let Some(val) = line.strip_prefix("Icon=") {
+                    // if action.icon.is_none() {
+                    //     action.icon = Some(val.to_string());
+                    // }
+                    // }
                 }
             }
             Section::None => {}

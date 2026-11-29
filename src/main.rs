@@ -344,7 +344,7 @@ impl App {
                                 .right_aligned(),
                         )
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::from_str(&"#cba6f7").unwrap()))
+                        .border_style(Style::default().fg(Color::from_str("#cba6f7").unwrap()))
                         .border_type(BorderType::Rounded),
                 ),
                 popup_area,
