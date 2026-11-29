@@ -49,6 +49,39 @@ return {
 }
         "#
         .to_string(),
+        #[cfg(feature = "desktop-apps")]
+        r#"
+return {
+  name = "desktopApps",
+  search = function(query)
+    local results = {}
+    local apps = spyglass.desktop_apps()
+
+    for _, app in ipairs(apps) do
+      if app.name and app.name:lower():find(query:lower(), 1, true) then
+        local context_first = app.context[1]
+        table.insert(results, {
+          id = app.name,
+          title = app.name,
+          description="",
+          image = app.icon,
+          icon = "",
+          meta = "",
+          enter = tostring(app.exec),
+          -- alternate = context_first and tostring(context_first.exec) or "",
+          -- alternate = spyglass.open_popup(app.name),
+        })
+      end
+    end
+
+    return results
+  end,
+}
+
+
+
+        "#
+        .to_string(),
         #[cfg(feature = "calc")]
         r#"
 local eval_number = function(expr)

@@ -10,19 +10,20 @@ use ratatui::{
 use ratatui_image::picker::Picker;
 use ratatui_textarea::TextArea;
 use rayon::prelude::*;
+use serde::Deserialize;
 use spyglass::{Entry, Lens};
 use std::{
+    fs,
     os::unix::process::CommandExt,
     process::{Command, Stdio},
+    str::FromStr,
     thread,
     time::Duration,
-    str::FromStr,
-    fs,
 };
-use serde::Deserialize;
 
 use crate::image_loader::ImageLoader;
 
+mod app_entry;
 mod image_loader;
 mod lua_primitives;
 
@@ -62,8 +63,10 @@ impl App {
     pub fn new() -> Self {
         // MARK: load config
         let config_path = home() + "/.config/spyglass/globalconfig.toml";
-        let contents = fs::read_to_string(config_path).expect("~/.config/spyglass/globalconfig.toml does not exist");
-        let config: Config = toml::from_str(&contents).expect("~/.config/spyglass/globalconfig.toml is not valid toml");
+        let contents = fs::read_to_string(config_path)
+            .expect("~/.config/spyglass/globalconfig.toml does not exist");
+        let config: Config = toml::from_str(&contents)
+            .expect("~/.config/spyglass/globalconfig.toml is not valid toml");
 
         // decide image protocol based on terminal capabilities
         let picker = Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks());
@@ -73,6 +76,7 @@ impl App {
             state: list_state,
             running: true,
             query: "".to_string(),
+            // TODO: should `workers` be configurable?
             image_loader: ImageLoader::new(picker, config.image_workers.unwrap_or(8)),
             results: Vec::new(),
             popup: false,
@@ -180,7 +184,10 @@ impl App {
             Paragraph::new("   ").block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(Style::default().fg(Color::from_str(&self.config.search_icon_colour).unwrap()))
+                    .border_style(
+                        Style::default()
+                            .fg(Color::from_str(&self.config.search_icon_colour).unwrap()),
+                    )
                     .border_type(BorderType::Rounded),
             ),
             topbar_layout[0],
@@ -201,7 +208,10 @@ impl App {
                 )
                 .borders(Borders::ALL)
                 .border_type(BorderType::Rounded)
-                .border_style(Style::new().fg(Color::from_str(&self.config.search_box_border_colour).unwrap())),
+                .border_style(
+                    Style::new()
+                        .fg(Color::from_str(&self.config.search_box_border_colour).unwrap()),
+                ),
         );
         textarea.set_placeholder_text("Search...");
         self.query = textarea
@@ -235,7 +245,10 @@ impl App {
                         Span::raw(" "),
                         Span::styled(
                             " | ".to_string() + &n.entry.description.clone(),
-                            Style::default().fg(Color::from_str(&self.config.list_description_deselected_colour).unwrap()),
+                            Style::default().fg(Color::from_str(
+                                &self.config.list_description_deselected_colour,
+                            )
+                            .unwrap()),
                         ),
                     ]))
                 })
@@ -244,11 +257,15 @@ impl App {
         .block(
             Block::default()
                 .borders(Borders::ALL)
-                .border_style(Style::new().fg(Color::from_str(&self.config.list_border_colour).unwrap()))
+                .border_style(
+                    Style::new().fg(Color::from_str(&self.config.list_border_colour).unwrap()),
+                )
                 .border_type(BorderType::Rounded),
         )
         .highlight_symbol("▌")
-        .highlight_style(Style::new().fg(Color::from_str(&self.config.list_highlight_colour).unwrap()));
+        .highlight_style(
+            Style::new().fg(Color::from_str(&self.config.list_highlight_colour).unwrap()),
+        );
         frame.render_stateful_widget(list, master_layout[1], &mut self.state);
 
         // receive all loaded images from loading thread
@@ -257,7 +274,7 @@ impl App {
             .results
             .iter_mut()
             .skip(self.state.offset())
-            .take(master_layout[1].height as usize)
+            .take((master_layout[1].height - 2) as usize)
             .enumerate()
         {
             if let Some(image_path) = &n.entry.image
@@ -266,6 +283,38 @@ impl App {
                 let x = master_layout[1].x + n.lens_name.chars().count() as u16 + 4;
                 let y = master_layout[1].y + 1 + row as u16;
                 frame.render_widget(ratatui_image::Image::new(protocol), Rect::new(x, y, 2, 1));
+            }
+        }
+
+        // MARK: context menu popup
+        // get id of currently viewed context menu
+        let context_menu_id = lua
+            .globals()
+            .get::<Option<String>>("_open_popup")
+            .unwrap_or(None);
+        if let Some(context_id) = context_menu_id
+            && let Some(abs_row) = self.results.iter().position(|n| n.entry.id == context_id)
+            && let Some(visible_row) = abs_row.checked_sub(self.state.offset())
+        {
+            let area = frame.area();
+            let list_area = master_layout[1];
+            let visible_height = list_area.height.saturating_sub(2) as usize;
+            if visible_row < visible_height {
+                let raw_y = list_area.y + 1 + visible_row as u16;
+                let raw_x = list_area.x + 5;
+
+                let popup_width = 20.min(area.width);
+                let popup_height = 10.min(area.height);
+
+                let y = raw_y.min(area.height.saturating_sub(popup_height));
+                let x = raw_x.min(area.width.saturating_sub(popup_width));
+                let popup_area = Rect::new(x, y, popup_width, popup_height);
+
+                frame.render_widget(Clear, popup_area);
+
+                let popup = Paragraph::new("Popup content")
+                    .block(Block::default().title("Popup").borders(Borders::ALL));
+                frame.render_widget(popup, popup_area);
             }
         }
 
@@ -295,7 +344,7 @@ impl App {
                                 .right_aligned(),
                         )
                         .borders(Borders::ALL)
-                        .border_style(Style::default().fg(Color::from_str(&"#cba6f7").unwrap()))
+                        .border_style(Style::default().fg(Color::from_str("#cba6f7").unwrap()))
                         .border_type(BorderType::Rounded),
                 ),
                 popup_area,
@@ -348,6 +397,7 @@ impl App {
                     KeyCode::Esc if self.popup => self.popup = false,
                     _ => {
                         textarea.input(key_event);
+                        self.query = textarea.lines().join(" ").trim_end().to_lowercase();
                         self.state.select(Some(0));
                     }
                 }
