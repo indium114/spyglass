@@ -54,6 +54,7 @@ return {
         r#"
 return {
   name = "desktopApps",
+  shortName = "da",
   search = function(query)
     local results = {}
     local apps = spyglass.desktop_apps()
