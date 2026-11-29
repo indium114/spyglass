@@ -397,6 +397,7 @@ impl App {
                     KeyCode::Esc if self.popup => self.popup = false,
                     _ => {
                         textarea.input(key_event);
+                        self.query = textarea.lines().join(" ").trim_end().to_lowercase();
                         self.state.select(Some(0));
                     }
                 }
