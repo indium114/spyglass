@@ -141,7 +141,7 @@ impl App {
             let query = split[1].trim().to_string();
 
             for lens in lenses {
-                if lens.name == lens_filter {
+                if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
                     let value: Value = lens.search.call(query.clone()).unwrap();
                     let entries: Vec<Entry> = lua.from_value(value).unwrap();
                     for entry in entries {
@@ -319,15 +319,29 @@ impl App {
         }
 
         // MARK: lens list popup
+        struct LensListEntry {
+            name: String,
+            short_name: String,
+        }
+
         if self.popup {
-            let lens_names: Vec<String> = lenses.iter().map(|l| l.name.clone()).collect();
+            let lens_names: Vec<LensListEntry> = lenses.iter().map(|l| LensListEntry {
+                name: l.name.clone(),
+                short_name: l.short_name.clone(),
+            }).collect();
             let lens_lines: Vec<Line> = lens_names
                 .par_iter()
                 .map(|n| {
-                    Line::from(Span::styled(
-                        n.to_owned() + "#",
-                        Style::default().fg(Color::Yellow),
-                    ))
+                    Line::from(vec![
+                        Span::styled(
+                            n.name.to_owned() + "#",
+                            Style::default().fg(Color::Yellow),
+                        ),
+                        Span::styled(
+                            " (aliased to: ".to_string() + &n.short_name + "#)",
+                            Style::default().fg(Color::Gray),
+                        ),
+                    ])
                 })
                 .collect();
 
