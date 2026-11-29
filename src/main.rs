@@ -137,7 +137,7 @@ impl App {
             let query = split[1].trim().to_string();
 
             for lens in lenses {
-                if lens.name == lens_filter {
+                if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
                     let value: Value = lens.search.call(query.clone()).unwrap();
                     let entries: Vec<Entry> = lua.from_value(value).unwrap();
                     for entry in entries {
