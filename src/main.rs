@@ -325,18 +325,18 @@ impl App {
         }
 
         if self.popup {
-            let lens_names: Vec<LensListEntry> = lenses.iter().map(|l| LensListEntry {
-                name: l.name.clone(),
-                short_name: l.short_name.clone(),
-            }).collect();
+            let lens_names: Vec<LensListEntry> = lenses
+                .iter()
+                .map(|l| LensListEntry {
+                    name: l.name.clone(),
+                    short_name: l.short_name.clone(),
+                })
+                .collect();
             let lens_lines: Vec<Line> = lens_names
                 .par_iter()
                 .map(|n| {
                     Line::from(vec![
-                        Span::styled(
-                            n.name.to_owned() + "#",
-                            Style::default().fg(Color::Yellow),
-                        ),
+                        Span::styled(n.name.to_owned() + "#", Style::default().fg(Color::Yellow)),
                         Span::styled(
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
