@@ -51,8 +51,8 @@ return {
         .to_string(),
         #[cfg(feature = "desktop-apps")]
         r#"
-          return {
-  name = "desktop-apps",
+return {
+  name = "desktopApps",
   search = function(query)
     local results = {}
     local apps = spyglass.desktop_apps()
@@ -64,10 +64,8 @@ return {
           id = app.name,
           title = app.name,
           description="",
-          -- image = spyglass.icon_lookup("alacritty"),
-          -- image = "alacritty",
           image = app.icon,
-          icon = "d",
+          icon = "",
           meta = "",
           enter = tostring(app.exec),
           -- alternate = context_first and tostring(context_first.exec) or "",
