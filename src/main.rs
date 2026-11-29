@@ -270,15 +270,29 @@ impl App {
         }
 
         // MARK: lens list popup
+        struct LensListEntry {
+            name: String,
+            short_name: String,
+        }
+
         if self.popup {
-            let lens_names: Vec<String> = lenses.iter().map(|l| l.name.clone()).collect();
+            let lens_names: Vec<LensListEntry> = lenses.iter().map(|l| LensListEntry {
+                name: l.name.clone(),
+                short_name: l.short_name.clone(),
+            }).collect();
             let lens_lines: Vec<Line> = lens_names
                 .par_iter()
                 .map(|n| {
-                    Line::from(Span::styled(
-                        n.to_owned() + "#",
-                        Style::default().fg(Color::Yellow),
-                    ))
+                    Line::from(vec![
+                        Span::styled(
+                            n.name.to_owned() + "#",
+                            Style::default().fg(Color::Yellow),
+                        ),
+                        Span::styled(
+                            " (aliased to: ".to_string() + &n.short_name + "#)",
+                            Style::default().fg(Color::Gray),
+                        ),
+                    ])
                 })
                 .collect();
 
