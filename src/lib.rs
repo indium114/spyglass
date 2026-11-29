@@ -9,7 +9,7 @@ mod builtins;
 
 pub struct Lens {
     pub name: String,
-    pub short_name: string,
+    pub short_name: String,
     pub search: Function,
 }
 

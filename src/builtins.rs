@@ -25,6 +25,7 @@ end
 
 return {
   name = "apps",
+  shortName = "a",
   search = function(query)
     local results = {}
 
@@ -73,6 +74,7 @@ end
 
 return {
   name = "calc",
+  shortName = "ca",
   search = function(query)
     local result, err = eval_number(query)
     result = tostring(result)
@@ -125,6 +127,7 @@ end
 
 return {
   name = "clipboard",
+  shortName = "cl",
   search = function(query)
     local results = {}
 
@@ -151,6 +154,7 @@ return {
         r#"
 return {
   name = "power",
+  shortName = "p",
   search = function(query)
     local results = {
       {
@@ -209,6 +213,7 @@ end
 
 return {
   name = "process",
+  shortName = "ps",
   search = function(query)
     local results = {}
 
@@ -250,6 +255,7 @@ end
 
 return {
   name = "web",
+  shortName = "s",
   search = function(query)
     return {{
       id = "web",
@@ -273,6 +279,7 @@ return {
 
         lenses.push(Lens {
             name: table.get("name").unwrap(),
+            short_name: table.get("shortName").unwrap(),
             search: table.get("search").unwrap(),
         })
     }
