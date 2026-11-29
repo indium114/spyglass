@@ -54,6 +54,7 @@ pub fn primitives(state: &mut Lua) {
                 PathBuf::from("/usr/local/share/applications"),
                 PathBuf::from("/var/lib/flatpak/exports/share/applications"),
                 PathBuf::from("/var/lib/snapd/desktop/applications"),
+                PathBuf::from("/run/current-system/sw/share/applications")
             ];
 
             // Add the user's local applications directory (~/.local/share/applications)
