@@ -41,29 +41,9 @@
           ];
         };
 
-        packages.spyglass = naersk'.buildPackage {
-          src = ./.;
-
-          SKIP_FFI_BUILD = true;
-
-          buildInputs = with pkgs; [
-            chafa
-            glib
-          ];
-          nativeBuildInputs = with pkgs; [
-            makeBinaryWrapper
-            pkg-config
-          ];
-
-          postInstall = ''
-            wrapProgram $out/bin/spyglass \
-              --prefix PATH : ${
-                pkgs.lib.makeBinPath [
-                  pkgs.cliphist
-                  pkgs.wl-clipboard
-                ]
-              }
-          '';
+        packages.spyglass = pkgs.callPackage ./package.nix {
+          inherit pkgs;
+          naersk = naersk';
         };
 
         apps.spyglass = {
