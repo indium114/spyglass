@@ -334,7 +334,7 @@ impl App {
                 .map(|l| LensListEntry {
                     name: l.name.clone(),
                     short_name: l.short_name.clone(),
-                    builtin_text: match l.custom.clone() {
+                    builtin_text: match l.custom {
                         true => "".to_string(),
                         false => " [built-in]".to_string(),
                     },
