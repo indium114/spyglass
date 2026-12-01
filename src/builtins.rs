@@ -40,8 +40,12 @@ return {
           icon = config.icon or "",
           image = config.image or nil,
           meta = config.command or "",
-          enter = config.command or "",
-          alternate = config.command,
+          enter = [[
+            return super.meta
+          ]],
+          alternate = [[
+            return super.meta
+          ]],
         })
       end
     end
@@ -70,8 +74,13 @@ return {
           description="",
           image = app.icon,
           icon = "",
-          meta = "",
-          enter = tostring(app.exec),
+          meta = tostring(app.exec),
+          enter = [[
+            return super.meta
+          ]],
+          alternate = [[
+            ""
+          ]],
           -- alternate = context_first and tostring(context_first.exec) or "",
           -- alternate = spyglass.open_popup(app.name),
         })
@@ -119,8 +128,12 @@ return {
         description = "",
         icon = "",
         meta = result,
-        enter = "wl-copy " .. result,
-        alternate = "",
+        enter = [[
+          return "wl-copy " .. super.meta
+        ]],
+        alternate = [[
+          return ""
+        ]],
       }}
     else
       return {{
@@ -129,8 +142,12 @@ return {
         description = "Error during calculation",
         icon = "",
         meta = err or "",
-        enter = "",
-        alternate = "",
+        enter = [[
+          return ""
+        ]],
+        alternate = [[
+          return ""
+        ]],
       }}
     end
   end,
@@ -173,9 +190,13 @@ return {
           title = e,
           description = "",
           icon = "",
-          meta = "",
-          enter = "wl-copy " .. e,
-          alternate = "cliphist wipe",
+          meta = e,
+          enter = [[
+            return "wl-copy " .. super.meta
+          ]],
+          alternate = [[
+            return "cliphist wipe"
+          ]],
         })
       end
     end
@@ -199,8 +220,12 @@ return {
         description = "",
         icon = "⏻",
         meta = "",
-        enter = "systemctl poweroff",
-        alternate = "",
+        enter = [[
+          return "systemctl poweroff"
+        ]],
+        alternate = [[
+          return ""
+        ]],
       },
       {
         id = "reboot",
@@ -208,8 +233,12 @@ return {
         description = "",
         icon = "",
         meta = "",
-        enter = "systemctl reboot",
-        alternate = "",
+        enter = [[
+          return "systemctl reboot"
+        ]],
+        alternate = [[
+          return ""
+        ]],
       },
       {
         id = "suspend",
@@ -217,8 +246,12 @@ return {
         description = "",
         icon = "⏾",
         meta = "",
-        enter = "systemctl suspend",
-        alternate = "",
+        enter = [[
+          return "systemctl suspend"
+        ]],
+        alternate = [[
+          return ""
+        ]],
       },
     }
 
@@ -261,9 +294,13 @@ return {
           title = process.pid .. " " .. process.name,
           description = "",
           icon = "",
-          meta = "",
-          enter = "kill " .. process.pid,
-          alternate = "",
+          meta = process.pid,
+          enter = [[
+            return "kill " .. super.meta
+          ]],
+          alternate = [[
+            return ""
+          ]],
         })
       end
     end
@@ -300,10 +337,12 @@ return {
       title = query,
       description = "",
       icon = "",
-      meta = "",
-      enter = "xdg-open " .. loadConfig().url:gsub("%%s", function()
+      meta = loadConfig().url:gsub("%%s", function()
         return urlEncode(query)
       end),
+      enter = [[
+        return "xdg-open " .. super.meta
+      ]],
       alternate = "",
     }}
   end,
