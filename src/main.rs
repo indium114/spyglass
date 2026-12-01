@@ -154,6 +154,9 @@ impl App {
             }
         } else {
             for lens in lenses {
+                if lens.explicit_call {
+                    continue
+                }
                 let value: Value = lens.search.call(self.query.clone()).unwrap();
                 let entries: Vec<Entry> = lua.from_value(value).unwrap();
 

@@ -26,6 +26,7 @@ end
 return {
   name = "apps",
   shortName = "a",
+  explicitCall = false,
   search = function(query)
     local results = {}
 
@@ -55,6 +56,7 @@ return {
 return {
   name = "desktopApps",
   shortName = "da",
+  explicitCall = false,
   search = function(query)
     local results = {}
     local apps = spyglass.desktop_apps()
@@ -109,6 +111,7 @@ end
 return {
   name = "calc",
   shortName = "ca",
+  explicitCall = false,
   search = function(query)
     local result, err = eval_number(query)
     result = tostring(result)
@@ -162,6 +165,7 @@ end
 return {
   name = "clipboard",
   shortName = "cl",
+  explicitCall = false,
   search = function(query)
     local results = {}
 
@@ -189,6 +193,7 @@ return {
 return {
   name = "power",
   shortName = "p",
+  explicitCall = false,
   search = function(query)
     local results = {
       {
@@ -248,6 +253,7 @@ end
 return {
   name = "process",
   shortName = "ps",
+  explicitCall = false,
   search = function(query)
     local results = {}
 
@@ -290,6 +296,7 @@ end
 return {
   name = "web",
   shortName = "s",
+  explicitCall = false,
   search = function(query)
     return {{
       id = "web",
@@ -314,6 +321,7 @@ return {
         lenses.push(Lens {
             name: table.get("name").unwrap(),
             short_name: table.get("shortName").unwrap(),
+            explicit_call: table.get("explicitCall").unwrap(),
             search: table.get("search").unwrap(),
         })
     }
