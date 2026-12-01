@@ -81,9 +81,6 @@ return {
     return results
   end,
 }
-
-
-
         "#
         .to_string(),
         #[cfg(feature = "calc")]
@@ -304,7 +301,9 @@ return {
       description = "",
       icon = "",
       meta = "",
-      enter = "xdg-open " .. loadConfig().url:gsub("%s", urlEncode(query)),
+      enter = "xdg-open " .. loadConfig().url:gsub("%%s", function()
+        return urlEncode(query)
+      end),
       alternate = "",
     }}
   end,
