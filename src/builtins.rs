@@ -322,6 +322,7 @@ return {
             name: table.get("name").unwrap(),
             short_name: table.get("shortName").unwrap(),
             explicit_call: table.get("explicitCall").unwrap(),
+            custom: true,
             search: table.get("search").unwrap(),
         })
     }
