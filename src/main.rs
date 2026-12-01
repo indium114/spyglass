@@ -118,7 +118,7 @@ impl App {
                 needs_redraw = false;
             }
 
-            if self.keybinds(&mut textarea)? {
+            if self.keybinds(&mut textarea, &mut lua)? {
                 needs_redraw = true;
             }
         }
@@ -375,7 +375,7 @@ impl App {
         }
     }
 
-    fn keybinds(&mut self, textarea: &mut TextArea) -> std::io::Result<bool> {
+    fn keybinds(&mut self, textarea: &mut TextArea, lua: &mut Lua) -> std::io::Result<bool> {
         if !event::poll(Duration::from_millis(16))? {
             return Ok(false);
         }
@@ -389,10 +389,8 @@ impl App {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
                         {
-                            let lua2 = Lua::new();
-                            lua2.globals().set("super", result.entry.clone()).unwrap();
-
-                            let command = lua2.load(result.entry.enter.clone()).eval::<String>().unwrap();
+                            lua.globals().set("super", result.entry.clone()).unwrap();
+                            let command = lua.load(result.entry.enter.clone()).eval::<String>().unwrap();
 
                             let mut cmd = Command::new("sh");
                             cmd.arg("-c")
@@ -410,9 +408,12 @@ impl App {
                             && let Some(result) = self.results.get(i)
                             && let Some(alternate) = &(result.entry.alternate)
                         {
+                            lua.globals().set("super", result.entry.clone()).unwrap();
+                            let command = lua.load(alternate).eval::<String>().unwrap();
+
                             let mut cmd = Command::new("sh");
                             cmd.arg("-c")
-                                .arg(alternate)
+                                .arg(command)
                                 .stdin(Stdio::null())
                                 .stdout(Stdio::null())
                                 .stderr(Stdio::null())
