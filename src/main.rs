@@ -155,7 +155,7 @@ impl App {
         } else {
             for lens in lenses {
                 if lens.explicit_call {
-                    continue
+                    continue;
                 }
                 let value: Value = lens.search.call(self.query.clone()).unwrap();
                 let entries: Vec<Entry> = lua.from_value(value).unwrap();
@@ -349,10 +349,7 @@ impl App {
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
                         ),
-                        Span::styled(
-                            n.builtin_text.clone(),
-                            Style::default().fg(Color::Cyan),
-                        ),
+                        Span::styled(n.builtin_text.clone(), Style::default().fg(Color::Cyan)),
                     ])
                 })
                 .collect();
