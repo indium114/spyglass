@@ -325,6 +325,7 @@ impl App {
         struct LensListEntry {
             name: String,
             short_name: String,
+            builtin_text: String,
         }
 
         if self.popup {
@@ -333,6 +334,10 @@ impl App {
                 .map(|l| LensListEntry {
                     name: l.name.clone(),
                     short_name: l.short_name.clone(),
+                    builtin_text: match l.custom.clone() {
+                        true => "".to_string(),
+                        false => " [built-in]".to_string(),
+                    },
                 })
                 .collect();
             let lens_lines: Vec<Line> = lens_names
@@ -343,6 +348,10 @@ impl App {
                         Span::styled(
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
+                        ),
+                        Span::styled(
+                            n.builtin_text.clone(),
+                            Style::default().fg(Color::Cyan),
                         ),
                     ])
                 })
