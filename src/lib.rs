@@ -14,6 +14,8 @@ mod builtins;
 pub struct Lens {
     pub name: String,
     pub short_name: String,
+    pub explicit_call: bool,
+    pub custom: bool,
     pub search: Function,
 }
 
@@ -58,6 +60,8 @@ pub fn load_lenses(lua: &Lua, dir: &str) -> Vec<Lens> {
             lenses.push(Lens {
                 name: table.get("name").unwrap(),
                 short_name: table.get("shortName").unwrap(),
+                explicit_call: table.get("explicitCall").unwrap(),
+                custom: true,
                 search: table.get("search").unwrap(),
             })
         }

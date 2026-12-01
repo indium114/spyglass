@@ -154,6 +154,9 @@ impl App {
             }
         } else {
             for lens in lenses {
+                if lens.explicit_call {
+                    continue;
+                }
                 let value: Value = lens.search.call(self.query.clone()).unwrap();
                 let entries: Vec<Entry> = lua.from_value(value).unwrap();
 
@@ -322,6 +325,7 @@ impl App {
         struct LensListEntry {
             name: String,
             short_name: String,
+            builtin_text: String,
         }
 
         if self.popup {
@@ -330,6 +334,10 @@ impl App {
                 .map(|l| LensListEntry {
                     name: l.name.clone(),
                     short_name: l.short_name.clone(),
+                    builtin_text: match l.custom {
+                        true => "".to_string(),
+                        false => " [built-in]".to_string(),
+                    },
                 })
                 .collect();
             let lens_lines: Vec<Line> = lens_names
@@ -341,6 +349,7 @@ impl App {
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
                         ),
+                        Span::styled(n.builtin_text.clone(), Style::default().fg(Color::Cyan)),
                     ])
                 })
                 .collect();
