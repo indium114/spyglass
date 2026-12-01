@@ -61,7 +61,7 @@ pub fn load_lenses(lua: &Lua, dir: &str) -> Vec<Lens> {
                 name: table.get("name").unwrap(),
                 short_name: table.get("shortName").unwrap(),
                 explicit_call: table.get("explicitCall").unwrap(),
-                custom: false,
+                custom: true,
                 search: table.get("search").unwrap(),
             })
         }
