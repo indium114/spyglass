@@ -389,9 +389,14 @@ impl App {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
                         {
+                            let lua2 = Lua::new();
+                            lua2.globals().set("super", result.entry.clone()).unwrap();
+
+                            let command = lua2.load(result.entry.enter.clone()).eval::<String>().unwrap();
+
                             let mut cmd = Command::new("sh");
                             cmd.arg("-c")
-                                .arg(result.entry.enter.clone())
+                                .arg(command)
                                 .stdin(Stdio::null())
                                 .stdout(Stdio::null())
                                 .stderr(Stdio::null())

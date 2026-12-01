@@ -39,6 +39,21 @@ pub struct Entry {
     pub image: Option<String>,
 }
 
+impl IntoLua for Entry {
+    fn into_lua(self, lua: &Lua) -> mlua::Result<Value> {
+        let table = lua.create_table()?;
+        table.set("id", self.id)?;
+        table.set("title", self.title)?;
+        table.set("description", self.description)?;
+        table.set("icon", self.icon)?;
+        table.set("meta", self.meta)?;
+        table.set("enter", self.enter)?;
+        table.set("alternate", self.alternate)?;
+        table.set("image", self.image)?;
+        Ok(Value::Table(table))
+    }
+}
+
 pub fn load_lenses(lua: &Lua, dir: &str) -> Vec<Lens> {
     let mut lenses: Vec<Lens> = Vec::new();
     lenses.extend(builtins::init(lua));
