@@ -41,6 +41,7 @@ struct App {
     image_loader: ImageLoader,
     popup: bool,
     config: Config,
+    should_refresh: bool,
 }
 
 struct Result {
@@ -81,6 +82,7 @@ impl App {
             results: Vec::new(),
             popup: false,
             config: config.clone(),
+            should_refresh: true,
         }
     }
 
@@ -134,16 +136,33 @@ impl App {
         lua: &Lua,
     ) {
         // MARK: searching
-        self.results = Vec::new();
-        if self.query.contains('#') {
-            let split = self.query.split('#').collect::<Vec<&str>>();
-            let lens_filter: String = split[0].to_string();
-            let query = split[1].trim().to_string();
+        if self.should_refresh {
+            self.results = Vec::new();
+            if self.query.contains('#') {
+                let split = self.query.split('#').collect::<Vec<&str>>();
+                let lens_filter: String = split[0].to_string();
+                let query = split[1].trim().to_string();
 
-            for lens in lenses {
-                if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
-                    let value: Value = lens.search.call(query.clone()).unwrap();
+                for lens in lenses {
+                    if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
+                        let value: Value = lens.search.call(query.clone()).unwrap();
+                        let entries: Vec<Entry> = lua.from_value(value).unwrap();
+                        for entry in entries {
+                            self.results.push(Result {
+                                lens_name: lens.name.clone(),
+                                entry,
+                            });
+                        }
+                    }
+                }
+            } else {
+                for lens in lenses {
+                    if lens.explicit_call {
+                        continue;
+                    }
+                    let value: Value = lens.search.call(self.query.clone()).unwrap();
                     let entries: Vec<Entry> = lua.from_value(value).unwrap();
+
                     for entry in entries {
                         self.results.push(Result {
                             lens_name: lens.name.clone(),
@@ -152,21 +171,7 @@ impl App {
                     }
                 }
             }
-        } else {
-            for lens in lenses {
-                if lens.explicit_call {
-                    continue;
-                }
-                let value: Value = lens.search.call(self.query.clone()).unwrap();
-                let entries: Vec<Entry> = lua.from_value(value).unwrap();
-
-                for entry in entries {
-                    self.results.push(Result {
-                        lens_name: lens.name.clone(),
-                        entry,
-                    });
-                }
-            }
+            self.should_refresh = false;
         }
 
         if self.state.selected().is_none() {
@@ -422,6 +427,7 @@ impl App {
                         textarea.input(key_event);
                         self.query = textarea.lines().join(" ").trim_end().to_lowercase();
                         self.state.select(Some(0));
+                        self.should_refresh = true;
                     }
                 }
             }
