@@ -330,7 +330,8 @@ impl App {
         struct LensListEntry {
             name: String,
             short_name: String,
-            builtin_text: String,
+            builtin_chip: String,
+            explicit_call_chip: String,
         }
 
         if self.popup {
@@ -339,10 +340,14 @@ impl App {
                 .map(|l| LensListEntry {
                     name: l.name.clone(),
                     short_name: l.short_name.clone(),
-                    builtin_text: match l.custom {
+                    builtin_chip: match l.custom {
                         true => "".to_string(),
-                        false => " [built-in]".to_string(),
+                        false => " [b]".to_string(), // applies if _not_ custom, in contrast to other attribute chips
                     },
+                    explicit_call_chip: match l.explicit_call {
+                        true => " [e]".to_string(),
+                        false => "".to_string(),
+                    }
                 })
                 .collect();
             let lens_lines: Vec<Line> = lens_names
@@ -354,7 +359,8 @@ impl App {
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
                         ),
-                        Span::styled(n.builtin_text.clone(), Style::default().fg(Color::Cyan)),
+                        Span::styled(n.builtin_chip.clone(), Style::default().fg(Color::Cyan)),
+                        Span::styled(n.explicit_call_chip.clone(), Style::default().fg(Color::Red)),
                     ])
                 })
                 .collect();
