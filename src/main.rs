@@ -18,7 +18,7 @@ use std::{
     process::{Command, Stdio},
     str::FromStr,
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use crate::image_loader::ImageLoader;
@@ -42,6 +42,9 @@ struct App {
     popup: bool,
     config: Config,
     should_refresh: bool,
+    pending_search: bool,
+    last_input_at: Instant,
+    debounce: Duration,
 }
 
 struct Result {
@@ -58,6 +61,7 @@ struct Config {
     pub list_description_deselected_colour: String,
     pub lens_colour: String,
     pub image_workers: Option<usize>,
+    pub search_debounce_ms: Option<u64>,
 }
 
 impl App {
@@ -83,6 +87,9 @@ impl App {
             popup: false,
             config: config.clone(),
             should_refresh: true,
+            pending_search: false,
+            last_input_at: Instant::now(),
+            debounce: Duration::from_millis(config.search_debounce_ms.unwrap_or(150)),
         }
     }
 
@@ -109,6 +116,12 @@ impl App {
         let mut textarea = TextArea::default();
         let mut needs_redraw = true;
         while self.running {
+            if self.pending_search && self.last_input_at.elapsed() >= self.debounce {
+                self.pending_search = false;
+                self.should_refresh = true;
+                needs_redraw = true;
+            }
+
             if self.image_loader.poll() {
                 needs_redraw = true;
             }
@@ -330,7 +343,8 @@ impl App {
         struct LensListEntry {
             name: String,
             short_name: String,
-            builtin_text: String,
+            builtin_chip: String,
+            explicit_call_chip: String,
         }
 
         if self.popup {
@@ -339,9 +353,13 @@ impl App {
                 .map(|l| LensListEntry {
                     name: l.name.clone(),
                     short_name: l.short_name.clone(),
-                    builtin_text: match l.custom {
+                    builtin_chip: match l.custom {
                         true => "".to_string(),
-                        false => " [built-in]".to_string(),
+                        false => " [b]".to_string(), // applies if _not_ custom, in contrast to other attribute chips
+                    },
+                    explicit_call_chip: match l.explicit_call {
+                        true => " [e]".to_string(),
+                        false => "".to_string(),
                     },
                 })
                 .collect();
@@ -354,7 +372,11 @@ impl App {
                             " (aliased to: ".to_string() + &n.short_name + "#)",
                             Style::default().fg(Color::Gray),
                         ),
-                        Span::styled(n.builtin_text.clone(), Style::default().fg(Color::Cyan)),
+                        Span::styled(n.builtin_chip.clone(), Style::default().fg(Color::Cyan)),
+                        Span::styled(
+                            n.explicit_call_chip.clone(),
+                            Style::default().fg(Color::Red),
+                        ),
                     ])
                 })
                 .collect();
@@ -424,10 +446,15 @@ impl App {
                     KeyCode::Char('?') => self.popup = true,
                     KeyCode::Esc if self.popup => self.popup = false,
                     _ => {
+                        let previous = self.query.clone();
                         textarea.input(key_event);
                         self.query = textarea.lines().join(" ").trim_end().to_lowercase();
-                        self.state.select(Some(0));
-                        self.should_refresh = true;
+
+                        if self.query != previous {
+                            self.state.select(Some(0));
+                            self.pending_search = true;
+                            self.last_input_at = Instant::now();
+                        }
                     }
                 }
             }

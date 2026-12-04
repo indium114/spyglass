@@ -22,6 +22,7 @@ jobs:
         uses: mlugg/setup-zig@v2
       - name: Add deps
         run: |
+          sudo apt update
           sudo apt install libchafa-dev:amd64 libglib2.0-dev:amd64
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v7

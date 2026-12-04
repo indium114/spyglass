@@ -171,10 +171,10 @@ return {
         table.insert(results, {
           id = i,
           title = e,
-          description = "",
+          description = i,
           icon = "",
           meta = "",
-          enter = "wl-copy " .. e,
+          enter = "cliphist decode " .. i .. " | wl-copy",
           alternate = "cliphist wipe",
         })
       end
