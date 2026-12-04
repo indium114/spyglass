@@ -18,7 +18,7 @@ use std::{
     process::{Command, Stdio},
     str::FromStr,
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use crate::image_loader::ImageLoader;
@@ -42,6 +42,9 @@ struct App {
     popup: bool,
     config: Config,
     should_refresh: bool,
+    pending_search: bool,
+    last_input_at: Instant,
+    debounce: Duration,
 }
 
 struct Result {
@@ -58,6 +61,7 @@ struct Config {
     pub list_description_deselected_colour: String,
     pub lens_colour: String,
     pub image_workers: Option<usize>,
+    pub search_debounce_ms: Option<u64>,
 }
 
 impl App {
@@ -83,6 +87,11 @@ impl App {
             popup: false,
             config: config.clone(),
             should_refresh: true,
+            pending_search: false,
+            last_input_at: Instant::now(),
+            debounce: Duration::from_millis(
+                config.search_debounce_ms.unwrap_or(150)
+            ),
         }
     }
 
@@ -109,6 +118,12 @@ impl App {
         let mut textarea = TextArea::default();
         let mut needs_redraw = true;
         while self.running {
+            if self.pending_search && self.last_input_at.elapsed() >= self.debounce {
+                self.pending_search = false;
+                self.should_refresh = true;
+                needs_redraw = true;
+            }
+
             if self.image_loader.poll() {
                 needs_redraw = true;
             }
@@ -430,10 +445,15 @@ impl App {
                     KeyCode::Char('?') => self.popup = true,
                     KeyCode::Esc if self.popup => self.popup = false,
                     _ => {
+                        let previous = self.query.clone();
                         textarea.input(key_event);
                         self.query = textarea.lines().join(" ").trim_end().to_lowercase();
-                        self.state.select(Some(0));
-                        self.should_refresh = true;
+
+                        if self.query != previous {
+                            self.state.select(Some(0));
+                            self.pending_search = true;
+                            self.last_input_at = Instant::now();
+                        }
                     }
                 }
             }
