@@ -89,9 +89,7 @@ impl App {
             should_refresh: true,
             pending_search: false,
             last_input_at: Instant::now(),
-            debounce: Duration::from_millis(
-                config.search_debounce_ms.unwrap_or(150)
-            ),
+            debounce: Duration::from_millis(config.search_debounce_ms.unwrap_or(150)),
         }
     }
 
@@ -362,7 +360,7 @@ impl App {
                     explicit_call_chip: match l.explicit_call {
                         true => " [e]".to_string(),
                         false => "".to_string(),
-                    }
+                    },
                 })
                 .collect();
             let lens_lines: Vec<Line> = lens_names
@@ -375,7 +373,10 @@ impl App {
                             Style::default().fg(Color::Gray),
                         ),
                         Span::styled(n.builtin_chip.clone(), Style::default().fg(Color::Cyan)),
-                        Span::styled(n.explicit_call_chip.clone(), Style::default().fg(Color::Red)),
+                        Span::styled(
+                            n.explicit_call_chip.clone(),
+                            Style::default().fg(Color::Red),
+                        ),
                     ])
                 })
                 .collect();
