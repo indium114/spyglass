@@ -52,6 +52,9 @@ cargo install --git https://github.com/indium114/spyglass
 - Search a specific lens with `lensname#`
   - e.g. `apps#` for apps
 - Press `?` to see a list of available lenses, as well as the version of spyglass you have installed
+  - next to each lens, you'll see its `shortName` alias as well as its _attribute chips_, as follows:
+    - `[b]`: the lens is built-in with spyglass. you can disable the ones you don't want by compiling with `--no-default-features --features <the ones you want to keep>`
+    - `[e]`: the lens has explicitCall enabled. to search with it, you need to specificly query it with the `name#` filter syntax
 - Press `Tab` to run an alternate action on certain entries
   - e.g. the `clipboard#` lens allows you to press `Tab` on a clipboard entry to wipe the clipboard history
 
