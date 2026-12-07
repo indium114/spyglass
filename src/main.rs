@@ -1,7 +1,7 @@
 use mlua::{Lua, LuaSerdeExt, Value};
 use ratatui::{
     DefaultTerminal, Frame,
-    crossterm::event::{self, Event, KeyCode, KeyEventKind},
+    crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Style},
     text::{Line, Span, Text},
@@ -155,6 +155,23 @@ impl App {
                 let split = self.query.split('#').collect::<Vec<&str>>();
                 let lens_filter: String = split[0].to_string();
                 let query = split[1].trim().to_string();
+
+                for lens in lenses {
+                    if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
+                        let value: Value = lens.search.call(query.clone()).unwrap();
+                        let entries: Vec<Entry> = lua.from_value(value).unwrap();
+                        for entry in entries {
+                            self.results.push(Result {
+                                lens_name: lens.name.clone(),
+                                entry,
+                            });
+                        }
+                    }
+                }
+            } else if self.query.contains('@') {
+                let split = self.query.split('@').collect::<Vec<&str>>();
+                let lens_filter: String = split[1].to_string();
+                let query = split[0].trim().to_string();
 
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
@@ -408,11 +425,13 @@ impl App {
         }
         match event::read()? {
             Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
-                match key_event.code {
-                    KeyCode::Esc if !self.popup => self.running = false,
-                    KeyCode::Up => self.state.select_previous(),
-                    KeyCode::Down => self.state.select_next(),
-                    KeyCode::Enter => {
+                match (key_event.modifiers, key_event.code) {
+                    (KeyModifiers::NONE, KeyCode::Esc) if !self.popup => self.running = false,
+                    (KeyModifiers::NONE, KeyCode::Up)
+                    | (KeyModifiers::CONTROL, KeyCode::Char('k')) => self.state.select_previous(),
+                    (KeyModifiers::NONE, KeyCode::Down)
+                    | (KeyModifiers::CONTROL, KeyCode::Char('j')) => self.state.select_next(),
+                    (KeyModifiers::NONE, KeyCode::Enter) => {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
                         {
@@ -427,7 +446,7 @@ impl App {
                             self.running = false;
                         }
                     }
-                    KeyCode::Tab => {
+                    (KeyModifiers::NONE, KeyCode::Tab) => {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
                             && let Some(alternate) = &(result.entry.alternate)
@@ -443,8 +462,8 @@ impl App {
                             self.running = false;
                         }
                     }
-                    KeyCode::Char('?') => self.popup = true,
-                    KeyCode::Esc if self.popup => self.popup = false,
+                    (KeyModifiers::NONE, KeyCode::Char('?')) => self.popup = true,
+                    (KeyModifiers::NONE, KeyCode::Esc) if self.popup => self.popup = false,
                     _ => {
                         let previous = self.query.clone();
                         textarea.input(key_event);
