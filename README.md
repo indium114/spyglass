@@ -49,7 +49,7 @@ cargo install --git https://github.com/indium114/spyglass
 
 - `Type` to search
 - Use `Up/Down` to select results
-- Search a specific lens with `lensname#`
+- Search a specific lens with `lensname#query` or `query@lensname`
   - e.g. `apps#` for apps
 - Press `?` to see a list of available lenses, as well as the version of spyglass you have installed
   - next to each lens, you'll see its `shortName` alias as well as its _attribute chips_, as follows:
