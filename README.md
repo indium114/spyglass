@@ -47,8 +47,9 @@ cargo install --git https://github.com/indium114/spyglass
 
 ## Basic Navigation
 
-- `Type` to search
-- Use `Up/Down` or `Ctrl+k/j` to select results
+- `Type` to search in insert mode (default)
+- Use `Up/Down` or `Ctrl+k/j` to select results in insert or normal mode
+- Use `k/j` to select results in normal mode
 - Search a specific lens with `lensname#query` or `query@lensname`
   - e.g. `apps#` for apps
 - Press `?` to see a list of available lenses, as well as the version of spyglass you have installed
@@ -57,6 +58,8 @@ cargo install --git https://github.com/indium114/spyglass
     - `[e]`: the lens has explicitCall enabled. to search with it, you need to specificly query it with the `name#` filter syntax
 - Press `Tab` to run an alternate action on certain entries
   - e.g. the `clipboard#` lens allows you to press `Tab` on a clipboard entry to wipe the clipboard history
+- Press `Escape` to switch from _insert_ to _normal_ mode
+- Press `i` or `;` to switch from normal mode to insert mode
 
 ## Documentation
 
