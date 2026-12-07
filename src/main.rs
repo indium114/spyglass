@@ -233,8 +233,10 @@ impl App {
             Mode::Insert => "   ",
         };
         let icon_style = match self.mode {
-            Mode::Normal => Style::default().fg(Color::from_str(&self.config.search_icon_colour_normal).unwrap()),
-            Mode::Insert => Style::default().fg(Color::from_str(&self.config.search_icon_colour_insert).unwrap()),
+            Mode::Normal => Style::default()
+                .fg(Color::from_str(&self.config.search_icon_colour_normal).unwrap()),
+            Mode::Insert => Style::default()
+                .fg(Color::from_str(&self.config.search_icon_colour_insert).unwrap()),
         };
 
         frame.render_widget(
@@ -249,8 +251,10 @@ impl App {
 
         // MARK: textarea
         let textarea_style = match self.mode {
-            Mode::Normal => Style::new().fg(Color::from_str(&self.config.search_box_border_colour_normal).unwrap()),
-            Mode::Insert => Style::new().fg(Color::from_str(&self.config.search_box_border_colour_insert).unwrap()),
+            Mode::Normal => Style::new()
+                .fg(Color::from_str(&self.config.search_box_border_colour_normal).unwrap()),
+            Mode::Insert => Style::new()
+                .fg(Color::from_str(&self.config.search_box_border_colour_insert).unwrap()),
         };
         textarea.set_block(
             Block::new()
@@ -443,16 +447,30 @@ impl App {
         match event::read()? {
             Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
                 match (key_event.modifiers, key_event.code) {
-                    (KeyModifiers::NONE, KeyCode::Esc) if !self.popup && self.mode == Mode::Normal => self.running = false,
-                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert => self.mode = Mode::Normal,
+                    (KeyModifiers::NONE, KeyCode::Esc)
+                        if !self.popup && self.mode == Mode::Normal =>
+                    {
+                        self.running = false
+                    }
+                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert => {
+                        self.mode = Mode::Normal
+                    }
                     (KeyModifiers::NONE, KeyCode::Char('i'))
-                    | (KeyModifiers::NONE, KeyCode::Char(';')) if self.mode == Mode::Normal => self.mode = Mode::Insert,
+                    | (KeyModifiers::NONE, KeyCode::Char(';'))
+                        if self.mode == Mode::Normal =>
+                    {
+                        self.mode = Mode::Insert
+                    }
                     (KeyModifiers::NONE, KeyCode::Up)
                     | (KeyModifiers::CONTROL, KeyCode::Char('k')) => self.state.select_previous(),
                     (KeyModifiers::NONE, KeyCode::Down)
                     | (KeyModifiers::CONTROL, KeyCode::Char('j')) => self.state.select_next(),
-                    (KeyModifiers::NONE, KeyCode::Char('k')) if self.mode == Mode::Normal => self.state.select_previous(),
-                    (KeyModifiers::NONE, KeyCode::Char('j')) if self.mode == Mode::Normal => self.state.select_next(),
+                    (KeyModifiers::NONE, KeyCode::Char('k')) if self.mode == Mode::Normal => {
+                        self.state.select_previous()
+                    }
+                    (KeyModifiers::NONE, KeyCode::Char('j')) if self.mode == Mode::Normal => {
+                        self.state.select_next()
+                    }
                     (KeyModifiers::NONE, KeyCode::Enter) => {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
