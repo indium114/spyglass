@@ -45,6 +45,7 @@ struct App {
     pending_search: bool,
     last_input_at: Instant,
     debounce: Duration,
+    mode: Mode,
 }
 
 struct Result {
@@ -62,6 +63,12 @@ struct Config {
     pub lens_colour: String,
     pub image_workers: Option<usize>,
     pub search_debounce_ms: Option<u64>,
+}
+
+#[derive(PartialEq)]
+enum Mode {
+    Insert,
+    Normal,
 }
 
 impl App {
@@ -90,6 +97,7 @@ impl App {
             pending_search: false,
             last_input_at: Instant::now(),
             debounce: Duration::from_millis(config.search_debounce_ms.unwrap_or(150)),
+            mode: Mode::Insert,
         }
     }
 
@@ -426,11 +434,16 @@ impl App {
         match event::read()? {
             Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
                 match (key_event.modifiers, key_event.code) {
-                    (KeyModifiers::NONE, KeyCode::Esc) if !self.popup => self.running = false,
+                    (KeyModifiers::NONE, KeyCode::Esc) if !self.popup && self.mode == Mode::Normal => self.running = false,
+                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert => self.mode = Mode::Normal,
+                    (KeyModifiers::NONE, KeyCode::Char('i'))
+                    | (KeyModifiers::NONE, KeyCode::Char(';')) if self.mode == Mode::Normal => self.mode = Mode::Insert,
                     (KeyModifiers::NONE, KeyCode::Up)
                     | (KeyModifiers::CONTROL, KeyCode::Char('k')) => self.state.select_previous(),
                     (KeyModifiers::NONE, KeyCode::Down)
                     | (KeyModifiers::CONTROL, KeyCode::Char('j')) => self.state.select_next(),
+                    (KeyModifiers::NONE, KeyCode::Char('k')) if self.mode == Mode::Normal => self.state.select_previous(),
+                    (KeyModifiers::NONE, KeyCode::Char('j')) if self.mode == Mode::Normal => self.state.select_next(),
                     (KeyModifiers::NONE, KeyCode::Enter) => {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
@@ -464,7 +477,7 @@ impl App {
                     }
                     (KeyModifiers::NONE, KeyCode::Char('?')) => self.popup = true,
                     (KeyModifiers::NONE, KeyCode::Esc) if self.popup => self.popup = false,
-                    _ => {
+                    _ if self.mode == Mode::Insert => {
                         let previous = self.query.clone();
                         textarea.input(key_event);
                         self.query = textarea.lines().join(" ").trim_end().to_lowercase();
@@ -475,6 +488,7 @@ impl App {
                             self.last_input_at = Instant::now();
                         }
                     }
+                    _ => (),
                 }
             }
             _ => (),
