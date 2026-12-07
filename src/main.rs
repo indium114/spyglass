@@ -173,7 +173,6 @@ impl App {
                 let lens_filter: String = split[1].to_string();
                 let query = split[0].trim().to_string();
 
-
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
                         let value: Value = lens.search.call(query.clone()).unwrap();
