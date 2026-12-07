@@ -45,6 +45,7 @@ struct App {
     pending_search: bool,
     last_input_at: Instant,
     debounce: Duration,
+    mode: Mode,
 }
 
 struct Result {
@@ -54,14 +55,22 @@ struct Result {
 
 #[derive(Clone, Deserialize)]
 struct Config {
-    pub search_icon_colour: String,
-    pub search_box_border_colour: String,
+    pub search_icon_colour_normal: String,
+    pub search_box_border_colour_normal: String,
+    pub search_icon_colour_insert: String,
+    pub search_box_border_colour_insert: String,
     pub list_border_colour: String,
     pub list_highlight_colour: String,
     pub list_description_deselected_colour: String,
     pub lens_colour: String,
     pub image_workers: Option<usize>,
     pub search_debounce_ms: Option<u64>,
+}
+
+#[derive(PartialEq)]
+enum Mode {
+    Insert,
+    Normal,
 }
 
 impl App {
@@ -90,6 +99,7 @@ impl App {
             pending_search: false,
             last_input_at: Instant::now(),
             debounce: Duration::from_millis(config.search_debounce_ms.unwrap_or(150)),
+            mode: Mode::Insert,
         }
     }
 
@@ -218,20 +228,34 @@ impl App {
             .constraints(vec![Constraint::Length(6), Constraint::Fill(1)])
             .split(master_layout[0]);
 
+        let search_icon = match self.mode {
+            Mode::Normal => "   ",
+            Mode::Insert => "   ",
+        };
+        let icon_style = match self.mode {
+            Mode::Normal => Style::default()
+                .fg(Color::from_str(&self.config.search_icon_colour_normal).unwrap()),
+            Mode::Insert => Style::default()
+                .fg(Color::from_str(&self.config.search_icon_colour_insert).unwrap()),
+        };
+
         frame.render_widget(
-            Paragraph::new("   ").block(
+            Paragraph::new(search_icon).block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(
-                        Style::default()
-                            .fg(Color::from_str(&self.config.search_icon_colour).unwrap()),
-                    )
+                    .border_style(icon_style)
                     .border_type(BorderType::Rounded),
             ),
             topbar_layout[0],
         );
 
         // MARK: textarea
+        let textarea_style = match self.mode {
+            Mode::Normal => Style::new()
+                .fg(Color::from_str(&self.config.search_box_border_colour_normal).unwrap()),
+            Mode::Insert => Style::new()
+                .fg(Color::from_str(&self.config.search_box_border_colour_insert).unwrap()),
+        };
         textarea.set_block(
             Block::new()
                 .title_bottom(
@@ -246,10 +270,7 @@ impl App {
                 )
                 .borders(Borders::ALL)
                 .border_type(BorderType::Rounded)
-                .border_style(
-                    Style::new()
-                        .fg(Color::from_str(&self.config.search_box_border_colour).unwrap()),
-                ),
+                .border_style(textarea_style),
         );
         textarea.set_placeholder_text("Search...");
         self.query = textarea
@@ -426,11 +447,30 @@ impl App {
         match event::read()? {
             Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
                 match (key_event.modifiers, key_event.code) {
-                    (KeyModifiers::NONE, KeyCode::Esc) if !self.popup => self.running = false,
+                    (KeyModifiers::NONE, KeyCode::Esc)
+                        if !self.popup && self.mode == Mode::Normal =>
+                    {
+                        self.running = false
+                    }
+                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert => {
+                        self.mode = Mode::Normal
+                    }
+                    (KeyModifiers::NONE, KeyCode::Char('i'))
+                    | (KeyModifiers::NONE, KeyCode::Char(';'))
+                        if self.mode == Mode::Normal =>
+                    {
+                        self.mode = Mode::Insert
+                    }
                     (KeyModifiers::NONE, KeyCode::Up)
                     | (KeyModifiers::CONTROL, KeyCode::Char('k')) => self.state.select_previous(),
                     (KeyModifiers::NONE, KeyCode::Down)
                     | (KeyModifiers::CONTROL, KeyCode::Char('j')) => self.state.select_next(),
+                    (KeyModifiers::NONE, KeyCode::Char('k')) if self.mode == Mode::Normal => {
+                        self.state.select_previous()
+                    }
+                    (KeyModifiers::NONE, KeyCode::Char('j')) if self.mode == Mode::Normal => {
+                        self.state.select_next()
+                    }
                     (KeyModifiers::NONE, KeyCode::Enter) => {
                         if let Some(i) = self.state.selected()
                             && let Some(result) = self.results.get(i)
@@ -464,7 +504,7 @@ impl App {
                     }
                     (KeyModifiers::NONE, KeyCode::Char('?')) => self.popup = true,
                     (KeyModifiers::NONE, KeyCode::Esc) if self.popup => self.popup = false,
-                    _ => {
+                    _ if self.mode == Mode::Insert => {
                         let previous = self.query.clone();
                         textarea.input(key_event);
                         self.query = textarea.lines().join(" ").trim_end().to_lowercase();
@@ -475,6 +515,7 @@ impl App {
                             self.last_input_at = Instant::now();
                         }
                     }
+                    _ => (),
                 }
             }
             _ => (),
