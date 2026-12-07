@@ -55,8 +55,10 @@ struct Result {
 
 #[derive(Clone, Deserialize)]
 struct Config {
-    pub search_icon_colour: String,
-    pub search_box_border_colour: String,
+    pub search_icon_colour_normal: String,
+    pub search_box_border_colour_normal: String,
+    pub search_icon_colour_insert: String,
+    pub search_box_border_colour_insert: String,
     pub list_border_colour: String,
     pub list_highlight_colour: String,
     pub list_description_deselected_colour: String,
@@ -226,20 +228,30 @@ impl App {
             .constraints(vec![Constraint::Length(6), Constraint::Fill(1)])
             .split(master_layout[0]);
 
+        let search_icon = match self.mode {
+            Mode::Normal => "   ",
+            Mode::Insert => "   ",
+        };
+        let icon_style = match self.mode {
+            Mode::Normal => Style::default().fg(Color::from_str(&self.config.search_icon_colour_normal).unwrap()),
+            Mode::Insert => Style::default().fg(Color::from_str(&self.config.search_icon_colour_insert).unwrap()),
+        };
+
         frame.render_widget(
-            Paragraph::new("   ").block(
+            Paragraph::new(search_icon).block(
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_style(
-                        Style::default()
-                            .fg(Color::from_str(&self.config.search_icon_colour).unwrap()),
-                    )
+                    .border_style(icon_style)
                     .border_type(BorderType::Rounded),
             ),
             topbar_layout[0],
         );
 
         // MARK: textarea
+        let textarea_style = match self.mode {
+            Mode::Normal => Style::new().fg(Color::from_str(&self.config.search_box_border_colour_normal).unwrap()),
+            Mode::Insert => Style::new().fg(Color::from_str(&self.config.search_box_border_colour_insert).unwrap()),
+        };
         textarea.set_block(
             Block::new()
                 .title_bottom(
@@ -254,10 +266,7 @@ impl App {
                 )
                 .borders(Borders::ALL)
                 .border_type(BorderType::Rounded)
-                .border_style(
-                    Style::new()
-                        .fg(Color::from_str(&self.config.search_box_border_colour).unwrap()),
-                ),
+                .border_style(textarea_style),
         );
         textarea.set_placeholder_text("Search...");
         self.query = textarea
