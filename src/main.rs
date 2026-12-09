@@ -452,7 +452,7 @@ impl App {
                     {
                         self.running = false
                     }
-                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert => {
+                    (KeyModifiers::NONE, KeyCode::Esc) if self.mode == Mode::Insert && !self.popup => {
                         self.mode = Mode::Normal
                     }
                     (KeyModifiers::NONE, KeyCode::Char('i'))
