@@ -227,7 +227,16 @@ return {
       },
     }
 
-    return results
+    local finalResults = {}
+
+    for _, result in ipairs(results) do
+      local name = result.title
+      if name and name:lower():find(query:lower(), 1, true) then
+        table.insert(finalResults, result)
+      end
+    end
+
+    return finalResults
   end,
 }
         "#
