@@ -9,6 +9,7 @@ return {
   name = "lens_name_here",
   shortName = "l", -- an shorter alternative alias for the lens, ideally 1-3 letters long
   explicitCall = false, -- if true, the lens must specificly be queried for using the name# filter syntax
+  caseSensitive = false, -- if true, the lens will receive the original query. if false, it will receive the downcased query
   search = function(query)
     local results = {}
 
