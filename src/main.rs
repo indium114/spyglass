@@ -169,8 +169,8 @@ impl App {
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
                         let sent_query = match lens.case_sensitive {
-                          true => query.clone(),
-                          false => query.clone().to_lowercase(),
+                            true => query.clone(),
+                            false => query.clone().to_lowercase(),
                         };
                         let value: Value = lens.search.call(sent_query.clone()).unwrap();
                         let entries: Vec<Entry> = lua.from_value(value).unwrap();
@@ -190,8 +190,8 @@ impl App {
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
                         let sent_query = match lens.case_sensitive {
-                          true => query.clone(),
-                          false => query.clone().to_lowercase(),
+                            true => query.clone(),
+                            false => query.clone().to_lowercase(),
                         };
                         let value: Value = lens.search.call(sent_query.clone()).unwrap();
                         let entries: Vec<Entry> = lua.from_value(value).unwrap();
@@ -209,8 +209,8 @@ impl App {
                         continue;
                     }
                     let sent_query = match lens.case_sensitive {
-                      true => &self.query,
-                      false => &self.query.to_lowercase(),
+                        true => &self.query,
+                        false => &self.query.to_lowercase(),
                     };
                     let value: Value = lens.search.call(sent_query.clone()).unwrap();
                     let entries: Vec<Entry> = lua.from_value(value).unwrap();
@@ -285,11 +285,7 @@ impl App {
                 .border_style(textarea_style),
         );
         textarea.set_placeholder_text("Search...");
-        self.query = textarea
-            .lines()
-            .join(" ")
-            .trim_end()
-            .to_string();
+        self.query = textarea.lines().join(" ").trim_end().to_string();
 
         frame.render_widget(&*textarea, topbar_layout[1]);
 
@@ -434,7 +430,7 @@ impl App {
                         Span::styled(
                             n.case_sensitive_chip.clone(),
                             Style::default().fg(Color::Magenta),
-                        )
+                        ),
                     ])
                 })
                 .collect();
