@@ -168,7 +168,11 @@ impl App {
 
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
-                        let value: Value = lens.search.call(query.clone()).unwrap();
+                        let sent_query = match lens.case_sensitive {
+                          true => query.clone(),
+                          false => query.clone().to_lowercase(),
+                        };
+                        let value: Value = lens.search.call(sent_query.clone()).unwrap();
                         let entries: Vec<Entry> = lua.from_value(value).unwrap();
                         for entry in entries {
                             self.results.push(Result {
@@ -185,7 +189,11 @@ impl App {
 
                 for lens in lenses {
                     if (lens.name == lens_filter) || (lens.short_name == lens_filter) {
-                        let value: Value = lens.search.call(query.clone()).unwrap();
+                        let sent_query = match lens.case_sensitive {
+                          true => query.clone(),
+                          false => query.clone().to_lowercase(),
+                        };
+                        let value: Value = lens.search.call(sent_query.clone()).unwrap();
                         let entries: Vec<Entry> = lua.from_value(value).unwrap();
                         for entry in entries {
                             self.results.push(Result {
@@ -200,7 +208,11 @@ impl App {
                     if lens.explicit_call {
                         continue;
                     }
-                    let value: Value = lens.search.call(self.query.clone()).unwrap();
+                    let sent_query = match lens.case_sensitive {
+                      true => &self.query,
+                      false => &self.query.to_lowercase(),
+                    };
+                    let value: Value = lens.search.call(sent_query.clone()).unwrap();
                     let entries: Vec<Entry> = lua.from_value(value).unwrap();
 
                     for entry in entries {
@@ -277,7 +289,6 @@ impl App {
             .lines()
             .join(" ")
             .trim_end()
-            .to_lowercase()
             .to_string();
 
         frame.render_widget(&*textarea, topbar_layout[1]);
@@ -383,6 +394,7 @@ impl App {
             short_name: String,
             builtin_chip: String,
             explicit_call_chip: String,
+            case_sensitive_chip: String,
         }
 
         if self.popup {
@@ -397,6 +409,10 @@ impl App {
                     },
                     explicit_call_chip: match l.explicit_call {
                         true => " [e]".to_string(),
+                        false => "".to_string(),
+                    },
+                    case_sensitive_chip: match l.case_sensitive {
+                        true => " [c]".to_string(),
                         false => "".to_string(),
                     },
                 })
@@ -415,6 +431,10 @@ impl App {
                             n.explicit_call_chip.clone(),
                             Style::default().fg(Color::Red),
                         ),
+                        Span::styled(
+                            n.case_sensitive_chip.clone(),
+                            Style::default().fg(Color::Magenta),
+                        )
                     ])
                 })
                 .collect();

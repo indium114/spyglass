@@ -15,6 +15,7 @@ pub struct Lens {
     pub name: String,
     pub short_name: String,
     pub explicit_call: bool,
+    pub case_sensitive: bool,
     pub custom: bool,
     pub search: Function,
 }
@@ -61,6 +62,7 @@ pub fn load_lenses(lua: &Lua, dir: &str) -> Vec<Lens> {
                 name: table.get("name").unwrap(),
                 short_name: table.get("shortName").unwrap(),
                 explicit_call: table.get("explicitCall").unwrap(),
+                case_sensitive: table.get("caseSensitive").unwrap_or(false),
                 custom: true,
                 search: table.get("search").unwrap(),
             })

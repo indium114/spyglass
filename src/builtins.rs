@@ -27,6 +27,7 @@ return {
   name = "apps",
   shortName = "a",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local results = {}
 
@@ -57,6 +58,7 @@ return {
   name = "desktopApps",
   shortName = "da",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local results = {}
     local apps = spyglass.desktop_apps()
@@ -109,6 +111,7 @@ return {
   name = "calc",
   shortName = "ca",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local result, err = eval_number(query)
     result = tostring(result)
@@ -163,6 +166,7 @@ return {
   name = "clipboard",
   shortName = "cl",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local results = {}
 
@@ -191,6 +195,7 @@ return {
   name = "power",
   shortName = "p",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local results = {
       {
@@ -251,6 +256,7 @@ return {
   name = "process",
   shortName = "ps",
   explicitCall = false,
+  caseSensitive = false,
   search = function(query)
     local results = {}
 
@@ -294,6 +300,7 @@ return {
   name = "web",
   shortName = "s",
   explicitCall = false,
+  caseSensitive = true,
   search = function(query)
     return {{
       id = "web",
@@ -321,6 +328,7 @@ return {
             name: table.get("name").unwrap(),
             short_name: table.get("shortName").unwrap(),
             explicit_call: table.get("explicitCall").unwrap(),
+            case_sensitive: table.get("caseSensitive").unwrap(),
             custom: false,
             search: table.get("search").unwrap(),
         })
