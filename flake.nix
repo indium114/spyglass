@@ -46,10 +46,14 @@
           naersk = naersk';
         };
 
+        packages.default = self.packages.${system}.spyglass;
+
         apps.spyglass = {
           type = "app";
           program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.spyglass}/bin/spyglass";
         };
+
+        apps.default = self.apps.${system}.spyglass;
       }
     );
 }
