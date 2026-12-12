@@ -1,3 +1,5 @@
+# NOTICE: MIGRATED TO [TANGLED](https://tangled.org/did:plc:bwl4vocrduxkgia7ytjuy2cx)
+
 # spyglass
 
 ![Screenshot of spyglass](assets/spyglass.png)
