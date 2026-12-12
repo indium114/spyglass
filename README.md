@@ -45,6 +45,13 @@ cargo install --git https://github.com/indium114/spyglass
 > [!NOTE]
 > Ensure that `~/.cargo/bin` is in your $PATH
 
+## Setup
+
+1. Create `~/.config/spyglass/globalconfig.toml`, see [here](/docs/home.md) for an example
+2. If you don't use `cliphist`, drop into a shell with it (e.g. `nix shell nixpkgs#cliphist`) and run `cliphist wipe` so that it writes a blank database and the clipboard# lens doesn't complain.
+3. Create `~/.config/spyglass/web/config.toml` and fill it as per [the docs](/docs/lenses/web.md)
+4. Create the directories `~/.config/spyglass/applications` and `~/.config/spyglass/lenses` even if you have no intention of using them.
+
 ## Basic Navigation
 
 - `Type` to search in insert mode (default)
